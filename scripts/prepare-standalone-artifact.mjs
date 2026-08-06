@@ -1,9 +1,11 @@
-import { access, mkdir, readdir, rm } from 'node:fs/promises'
+import { access, cp, mkdir, readdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 
 const root = path.resolve('.next/standalone')
 const sourceRoot = path.join(root, 'src')
 const schemaPath = path.join(sourceRoot, 'lib', 'schema.sql')
+const staticSource = path.resolve('.next/static')
+const publicSource = path.resolve('public')
 const allowedRoots = new Set([
   '.next',
   'messages',
@@ -22,6 +24,9 @@ await access(path.join(root, 'server.js')).catch(() => {
 await access(schemaPath).catch(() => {
   throw new Error('Standalone artifact is missing the runtime database schema')
 })
+
+await cp(staticSource, path.join(root, '.next', 'static'), { recursive: true, force: true })
+await cp(publicSource, path.join(root, 'public'), { recursive: true, force: true })
 
 for (const entry of await readdir(root)) {
   if (!allowedRoots.has(entry)) await rm(path.join(root, entry), { recursive: true, force: true })
